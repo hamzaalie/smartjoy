@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio generated
+*.apk
+*.ap_
+*.dex
+
+# Firebase config (contains project keys, add your own copy locally)
+app/google-services.json
