@@ -21,6 +21,7 @@ import com.smartjoy.app.auth.LoginScreen
 import com.smartjoy.app.auth.ProfileScreen
 import com.smartjoy.app.auth.RegisterScreen
 import com.smartjoy.app.auth.VerifyEmailScreen
+import com.smartjoy.app.navigation.NavigationScreen
 import com.smartjoy.app.ui.theme.SmartJoyTheme
 
 private object Routes {
@@ -29,6 +30,9 @@ private object Routes {
     const val FORGOT_PASSWORD = "forgot_password"
     const val VERIFY_EMAIL = "verify_email"
     const val PROFILE = "profile"
+    const val NAVIGATION = "navigation"
+
+    val PRE_AUTH_ROUTES = setOf(LOGIN, REGISTER, FORGOT_PASSWORD)
 }
 
 class MainActivity : ComponentActivity() {
@@ -111,21 +115,28 @@ private fun SmartJoyNavHost(authViewModel: AuthViewModel) {
             ProfileScreen(
                 uiState = uiState,
                 onUpdateName = { newName -> authViewModel.updateDisplayName(newName) },
+                onOpenNavigation = { navController.navigate(Routes.NAVIGATION) },
                 onLogout = {
                     authViewModel.logout()
                     navController.navigate(Routes.LOGIN) { popUpTo(0) }
                 }
             )
         }
+        composable(Routes.NAVIGATION) {
+            NavigationScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
     }
 
     LaunchedEffect(uiState.isLoggedIn, uiState.isEmailVerified) {
         val currentRoute = navController.currentDestination?.route
-        if (uiState.isLoggedIn && uiState.isEmailVerified && currentRoute != Routes.PROFILE) {
+        if (uiState.isLoggedIn && uiState.isEmailVerified && currentRoute in Routes.PRE_AUTH_ROUTES) {
             navController.navigate(Routes.PROFILE) { popUpTo(0) }
         } else if (
             uiState.isLoggedIn && !uiState.isEmailVerified &&
-            currentRoute != Routes.VERIFY_EMAIL && currentRoute != Routes.PROFILE
+            currentRoute != Routes.VERIFY_EMAIL && currentRoute != Routes.PROFILE &&
+            currentRoute != Routes.NAVIGATION
         ) {
             navController.navigate(Routes.VERIFY_EMAIL) { popUpTo(0) }
         }

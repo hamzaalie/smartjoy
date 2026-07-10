@@ -39,7 +39,25 @@ project-specific keys). You need your own free Firebase project — takes about 
    - Open `firestore.rules` in this project, copy its contents
    - In the Firebase console: **Firestore Database → Rules tab** → paste → **Publish**
 
-## 4. Run the app
+## 4. Add a Google Maps API key (for the Navigation screen)
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) — you can use the same project
+   Firebase just created for you.
+2. Search for and enable the **"Maps SDK for Android"** API.
+3. Go to **APIs & Services → Credentials → Create Credentials → API key**.
+4. Open a terminal in the project folder and run `./gradlew signingReport` — copy the SHA-1 under the
+   `debug` variant.
+5. Click into your new key → restrict it to Android apps → add `com.smartjoy.app` with that SHA-1.
+6. Open (or create) `local.properties` in the project root and add this line:
+   ```
+   MAPS_API_KEY=your_key_here
+   ```
+   (This file is gitignored — your key stays local and never gets committed.)
+
+If you skip this step, the app still builds and runs fine — you just won't see the map tiles load on
+the Navigation screen.
+
+## 5. Run the app
 
 - In Android Studio, create or select a device:
   - **Emulator**: Tools → Device Manager → create a virtual device (e.g. Pixel 6, API 34+)
@@ -47,16 +65,20 @@ project-specific keys). You need your own free Firebase project — takes about 
 - Click the green **Run ▶** button (or `Shift+F10`).
 - The app should install and launch, showing the SmartJoy login screen.
 
-## 5. Try it out
+## 6. Try it out
 
 - Tap **"Don't have an account? Register"**, sign up with a real email you can check.
 - You'll be asked to verify your email (check your inbox for the Firebase verification link).
 - After clicking the link, go back to the app and tap **"I've Verified, Continue"**.
 - You'll land on the Profile screen — try editing your name, logging out, and logging back in.
 - "Forgot password?" on the login screen sends a real password-reset email too.
+- Tap **"Open Smart Navigation"** on the Profile screen — grant location permission when asked, and
+  you should see a map with a few sample attraction markers (tap one for details) and your current
+  position if the Maps key is set up.
 
 ## Troubleshooting
 
 - **"File google-services.json is missing"** during build → you skipped step 3.3, the file must be at `app/google-services.json`.
 - **Gradle sync fails / can't find SDK** → Android Studio should prompt you to install missing SDK components; accept it. If not, go to File → Settings → Languages & Frameworks → Android SDK and confirm SDK Platform 35 is installed.
 - **Verification/reset emails not arriving** → check spam folder; Firebase sends from `noreply@<your-project>.firebaseapp.com`.
+- **Map screen is blank/grey** → your Maps API key is missing, invalid, or not restricted to the right SHA-1/package — double check step 4.

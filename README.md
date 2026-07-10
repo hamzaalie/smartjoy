@@ -1,24 +1,32 @@
 # SmartJoy — Android App
 
-Kotlin + Jetpack Compose Android app for the SmartJoy FYP. This scaffold implements
-**Module 7.1: User Authentication** (Firebase Authentication + Firestore user profiles).
+Kotlin + Jetpack Compose Android app for the SmartJoy FYP. Implements:
+- **Module 7.1: User Authentication** (Firebase Authentication + Firestore user profiles)
+- **Module 7.2: Smart Navigation** (Google Maps + device location, attraction markers)
 
 ## Project structure
 
 ```
 app/src/main/java/com/smartjoy/app/
-  MainActivity.kt          # Nav host: login -> register -> profile
+  MainActivity.kt          # Nav host: login -> register -> verify_email -> profile -> navigation
   auth/
-    AuthViewModel.kt        # Firebase Auth + Firestore logic
-    AuthUiState.kt          # UI state + UserProfile model
+    AuthViewModel.kt        # Firebase Auth + Firestore logic (login, register, verify, reset, profile)
+    AuthUiState.kt           # UI state + UserProfile model
     LoginScreen.kt
     RegisterScreen.kt
+    ForgotPasswordScreen.kt
+    VerifyEmailScreen.kt
     ProfileScreen.kt
-  ui/theme/                 # Compose color scheme + theme
+  navigation/
+    LocationViewModel.kt     # Fused location provider + permission state
+    NavigationScreen.kt      # GoogleMap with current location + attraction markers
+    Attraction.kt            # Sample attraction/POI data (placeholder coordinates)
+    AttractionInfoCard.kt
+  ui/theme/                  # Compose color scheme + theme
 ```
 
-The Gradle project (wrapper, build scripts) was verified to compile
-(`./gradlew :app:compileDebugKotlin` succeeds) against Android SDK 35 / minSdk 26.
+The Gradle project (wrapper, build scripts) was verified to compile and package
+(`./gradlew :app:assembleDebug` succeeds) against Android SDK 35 / minSdk 26.
 
 ## Required setup before first run
 
@@ -29,18 +37,40 @@ The Gradle project (wrapper, build scripts) was verified to compile
    `app/google-services.json` (this file is gitignored — each dev keeps their own).
 4. In the Firebase Console, enable:
    - **Authentication → Sign-in method → Email/Password**
-   - **Firestore Database** (start in test mode for development)
+   - **Firestore Database** (create it, then publish the rules in `firestore.rules` from the console's Rules tab)
 
-### 2. Open in Android Studio
+### 2. Add a Google Maps API key
+1. Go to [Google Cloud Console](https://console.cloud.google.com), use the same project Firebase created
+   (or any project), and enable the **Maps SDK for Android** API.
+2. Create an API key under **APIs & Services → Credentials**. Restrict it to Android apps with
+   package `com.smartjoy.app` (and your debug SHA-1, found via `./gradlew signingReport`).
+3. Add it to `local.properties` (already gitignored, never committed) at the project root:
+   ```
+   MAPS_API_KEY=your_key_here
+   ```
+   The build reads this and injects it into the manifest automatically — no code changes needed.
+
+### 3. Open in Android Studio
 - Open the `SmartJoy` folder as a project (not the `app` subfolder).
 - Let Gradle sync (it will use the wrapper already configured, Gradle 8.7 / AGP 8.5.2).
-- Run on an emulator or device (minSdk 26 / Android 8.0+).
+- Run on an emulator or device (minSdk 26 / Android 8.0+). Grant location permission when prompted
+  to see your position on the map.
 
 ## What's implemented
-- Register (name, email, password) → creates Firebase Auth user + Firestore `users/{uid}` doc
-- Login (email, password)
-- Profile screen showing name/email, with logout
-- Auto-navigation based on auth state (persists across app restarts via `FirebaseAuth.currentUser`)
+**Authentication**
+- Register (name, email, password) → creates Firebase Auth user + Firestore `users/{uid}` doc, sends verification email
+- Email verification required before reaching the app (dedicated screen, resend + recheck)
+- Login, with friendly error messages for common failure cases
+- Forgot-password flow (real reset email via Firebase)
+- Profile screen: view/edit name, verified-status indicator, logout
+- Session persists across app restarts via `FirebaseAuth.currentUser`
+- Firestore rules (`firestore.rules`) restrict each user to reading/writing only their own document
+
+**Smart Navigation**
+- Google Map centered on the park, with sample attraction/animal-enclosure markers (tap for info card)
+- Requests location permission at runtime, shows current position ("my location" blue dot)
+- Recenter-on-me floating action button
+- Attraction coordinates are placeholder data — swap `sampleAttractions` in `Attraction.kt` for real park coordinates when available
 
 ## Not yet implemented (other modules from the proposal)
-Smart Navigation, Wearable Child Tracking, Danger Zone Alerts, AI Animal Recognition, Interactive Quiz.
+Wearable Child Tracking (BLE), Danger Zone Alerts (geofencing), AI Animal Recognition (TensorFlow Lite), Interactive Quiz.

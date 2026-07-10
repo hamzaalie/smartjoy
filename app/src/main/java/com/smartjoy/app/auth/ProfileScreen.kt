@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 fun ProfileScreen(
     uiState: AuthUiState,
     onUpdateName: (String) -> Unit,
+    onOpenNavigation: () -> Unit,
     onLogout: () -> Unit
 ) {
     var editing by remember { mutableStateOf(false) }
@@ -90,7 +91,16 @@ fun ProfileScreen(
             )
         }
 
-        Spacer(modifier = Modifier.padding(24.dp))
+        Spacer(modifier = Modifier.padding(16.dp))
+
+        Button(
+            onClick = onOpenNavigation,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Open Smart Navigation")
+        }
+
+        Spacer(modifier = Modifier.padding(8.dp))
 
         Button(
             onClick = onLogout,
