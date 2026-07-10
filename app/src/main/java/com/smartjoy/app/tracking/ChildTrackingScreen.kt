@@ -175,7 +175,7 @@ private fun PairingSection(
         )
     }
     LazyColumn {
-        items(uiState.nearbyDevices) { device ->
+        items(uiState.nearbyDevices, key = { it.address }) { device ->
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -219,7 +219,7 @@ private fun MonitoringSection(
                 style = MaterialTheme.typography.headlineSmall,
                 color = proximityColor(proximity)
             )
-            Text(text = "Signal: ${device.rssi} dBm", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Signal: ${formatRssi(device.rssi)}", style = MaterialTheme.typography.bodySmall)
         }
     }
     Spacer(modifier = Modifier.padding(8.dp))
@@ -239,3 +239,6 @@ private fun proximityColor(level: ProximityLevel): Color = when (level) {
     ProximityLevel.NEAR, ProximityLevel.SAFE -> MaterialTheme.colorScheme.primary
     ProximityLevel.FAR, ProximityLevel.OUT_OF_RANGE -> MaterialTheme.colorScheme.error
 }
+
+private fun formatRssi(rssi: Int): String =
+    if (rssi == ChildTrackingViewModel.UNKNOWN_RSSI) "not seen yet" else "$rssi dBm"

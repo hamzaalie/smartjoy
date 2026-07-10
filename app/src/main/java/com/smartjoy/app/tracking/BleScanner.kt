@@ -13,9 +13,17 @@ class BleScanner(private val bluetoothAdapter: BluetoothAdapter?) {
 
     @SuppressLint("MissingPermission")
     fun scanDevices(): Flow<BleDevice> = callbackFlow {
-        val scanner = bluetoothAdapter?.takeIf { it.isEnabled }?.bluetoothLeScanner
+        if (bluetoothAdapter == null) {
+            close(IllegalStateException("This device does not support Bluetooth."))
+            return@callbackFlow
+        }
+        if (!bluetoothAdapter.isEnabled) {
+            close(IllegalStateException("Bluetooth is turned off. Turn it on to scan for the wearable."))
+            return@callbackFlow
+        }
+        val scanner = bluetoothAdapter.bluetoothLeScanner
         if (scanner == null) {
-            close()
+            close(IllegalStateException("Bluetooth LE scanning is unavailable on this device."))
             return@callbackFlow
         }
 

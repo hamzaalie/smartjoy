@@ -34,7 +34,6 @@ private object Routes {
     const val NAVIGATION = "navigation"
     const val CHILD_TRACKING = "child_tracking"
 
-    val PRE_AUTH_ROUTES = setOf(LOGIN, REGISTER, FORGOT_PASSWORD)
     val POST_AUTH_ROUTES = setOf(PROFILE, NAVIGATION, CHILD_TRACKING)
 }
 
@@ -140,7 +139,7 @@ private fun SmartJoyNavHost(authViewModel: AuthViewModel) {
 
     LaunchedEffect(uiState.isLoggedIn, uiState.isEmailVerified) {
         val currentRoute = navController.currentDestination?.route
-        if (uiState.isLoggedIn && uiState.isEmailVerified && currentRoute in Routes.PRE_AUTH_ROUTES) {
+        if (uiState.isLoggedIn && uiState.isEmailVerified && currentRoute !in Routes.POST_AUTH_ROUTES) {
             navController.navigate(Routes.PROFILE) { popUpTo(0) }
         } else if (
             uiState.isLoggedIn && !uiState.isEmailVerified &&

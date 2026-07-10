@@ -11,6 +11,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,7 +33,7 @@ class AuthViewModel : ViewModel() {
                 isEmailVerified = firebaseUser.isEmailVerified,
                 user = UserProfile(uid = firebaseUser.uid, email = firebaseUser.email.orEmpty())
             )
-            refreshEmailVerified()
+            refreshEmailVerified(silent = true)
             loadUserProfile(firebaseUser.uid)
         }
     }
@@ -84,10 +85,13 @@ class AuthViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null, infoMessage = null)
         viewModelScope.launch {
             try {
+                // Only account creation is allowed to fail the whole flow. Once the Auth account
+                // exists, the Firestore profile write and verification email are best-effort so a
+                // transient failure there doesn't strand the user with an unusable account (Auth
+                // user created, but re-registering the same email now fails as "already exists").
                 val result = auth.createUserWithEmailAndPassword(email, password).await()
                 val firebaseUser = result.user
                 val uid = firebaseUser?.uid.orEmpty()
-                firebaseUser?.sendEmailVerification()?.await()
 
                 val profile = UserProfile(
                     uid = uid,
@@ -95,14 +99,29 @@ class AuthViewModel : ViewModel() {
                     email = email,
                     createdAt = System.currentTimeMillis()
                 )
-                firestore.collection("users").document(uid).set(profile).await()
+                try {
+                    firestore.collection("users").document(uid).set(profile).await()
+                } catch (_: Exception) {
+                    // Profile will be recreated lazily by loadUserProfile's fallback if this failed.
+                }
+
+                var verificationSent = true
+                try {
+                    firebaseUser?.sendEmailVerification()?.await()
+                } catch (_: Exception) {
+                    verificationSent = false
+                }
 
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     isLoggedIn = true,
                     isEmailVerified = false,
                     user = profile,
-                    infoMessage = "Verification email sent to $email"
+                    infoMessage = if (verificationSent) {
+                        "Verification email sent to $email"
+                    } else {
+                        "Account created, but the verification email couldn't be sent. Use \"Resend\" on the next screen."
+                    }
                 )
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = mapAuthError(e))
@@ -125,17 +144,23 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    fun refreshEmailVerified() {
+    fun refreshEmailVerified(silent: Boolean = false) {
         val user = auth.currentUser ?: return
         viewModelScope.launch {
             try {
                 user.reload().await()
                 _uiState.value = _uiState.value.copy(
                     isEmailVerified = user.isEmailVerified,
-                    errorMessage = if (user.isEmailVerified) null else "Email not verified yet. Check your inbox."
+                    errorMessage = when {
+                        user.isEmailVerified -> null
+                        silent -> _uiState.value.errorMessage
+                        else -> "Email not verified yet. Check your inbox."
+                    }
                 )
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(errorMessage = mapAuthError(e))
+                if (!silent) {
+                    _uiState.value = _uiState.value.copy(errorMessage = mapAuthError(e))
+                }
             }
         }
     }
@@ -170,7 +195,9 @@ class AuthViewModel : ViewModel() {
         }
         viewModelScope.launch {
             try {
-                firestore.collection("users").document(uid).update("name", newName).await()
+                firestore.collection("users").document(uid)
+                    .set(mapOf("name" to newName), SetOptions.merge())
+                    .await()
                 _uiState.value = _uiState.value.copy(
                     user = _uiState.value.user?.copy(name = newName),
                     infoMessage = "Profile updated",
@@ -200,10 +227,12 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val snapshot = firestore.collection("users").document(uid).get().await()
-                val profile = snapshot.toObject(UserProfile::class.java)
-                if (profile != null) {
-                    _uiState.value = _uiState.value.copy(user = profile)
-                }
+                val profile = snapshot.toObject(UserProfile::class.java) ?: UserProfile(
+                    uid = uid,
+                    name = _uiState.value.user?.name.orEmpty(),
+                    email = auth.currentUser?.email.orEmpty()
+                )
+                _uiState.value = _uiState.value.copy(user = profile)
             } catch (_: Exception) {
                 // Profile fetch failure does not block auth state.
             }

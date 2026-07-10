@@ -39,7 +39,7 @@ class ChildTrackingViewModel(application: Application) : AndroidViewModel(applic
         if (savedAddress != null) {
             val savedName = prefs.getString(KEY_PAIRED_NAME, null) ?: "Child's Wearable"
             _uiState.value = _uiState.value.copy(
-                pairedDevice = BleDevice(name = savedName, address = savedAddress, rssi = 0)
+                pairedDevice = BleDevice(name = savedName, address = savedAddress, rssi = UNKNOWN_RSSI)
             )
         }
     }
@@ -129,5 +129,8 @@ class ChildTrackingViewModel(application: Application) : AndroidViewModel(applic
         private const val KEY_PAIRED_ADDRESS = "paired_address"
         private const val KEY_PAIRED_NAME = "paired_name"
         private const val DEVICE_TIMEOUT_MS = 15_000L
+
+        /** Placeholder RSSI for a paired device that hasn't been seen by a scan yet this session. */
+        const val UNKNOWN_RSSI = Int.MIN_VALUE
     }
 }
