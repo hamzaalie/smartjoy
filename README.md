@@ -3,6 +3,7 @@
 Kotlin + Jetpack Compose Android app for the SmartJoy FYP. Implements:
 - **Module 7.1: User Authentication** (Firebase Authentication + Firestore user profiles)
 - **Module 7.2: Smart Navigation** (Google Maps + device location, attraction markers)
+- **Module 7.3: Wearable Child Tracking** (BLE proximity scanning + pairing + out-of-range alerts)
 
 ## Project structure
 
@@ -22,6 +23,12 @@ app/src/main/java/com/smartjoy/app/
     NavigationScreen.kt      # GoogleMap with current location + attraction markers
     Attraction.kt            # Sample attraction/POI data (placeholder coordinates)
     AttractionInfoCard.kt
+  tracking/
+    BleScanner.kt            # Wraps BluetoothLeScanner as a Kotlin Flow
+    BleDevice.kt              # Device model + RSSI -> proximity level mapping
+    ChildTrackingViewModel.kt # Scan/pair/monitor state, persists paired device locally
+    ChildTrackingScreen.kt    # Pairing list + live proximity monitoring UI
+    NotificationHelper.kt     # Out-of-range alert notification
   ui/theme/                  # Compose color scheme + theme
 ```
 
@@ -72,5 +79,12 @@ The Gradle project (wrapper, build scripts) was verified to compile and package
 - Recenter-on-me floating action button
 - Attraction coordinates are placeholder data — swap `sampleAttractions` in `Attraction.kt` for real park coordinates when available
 
+**Wearable Child Tracking**
+- Scans for nearby BLE devices and lets a parent pair one as the "child's wearable" (persisted locally via SharedPreferences, survives app restart)
+- Live proximity monitoring using signal strength (RSSI), bucketed into Near / Safe Distance / Getting Far / Out of Range
+- Sends a high-priority local notification when the paired device moves from a safe state into Far/Out of Range
+- Handles Android 12+ runtime Bluetooth permissions (`BLUETOOTH_SCAN`/`BLUETOOTH_CONNECT`) and Android 13+ notification permission
+- **Caveat**: no real wearable hardware exists yet, so this was built and compiled against the BLE APIs but not tested against a physical BLE peripheral. RSSI-based distance is inherently approximate (affected by obstacles/orientation) — treat the proximity thresholds in `BleDevice.kt` as a starting point to tune once real hardware is available. To test with what you have, any BLE-advertising device (a phone with a BLE beacon app, wireless earbuds, a fitness band) will show up in the scan list and can be "paired" to exercise the flow.
+
 ## Not yet implemented (other modules from the proposal)
-Wearable Child Tracking (BLE), Danger Zone Alerts (geofencing), AI Animal Recognition (TensorFlow Lite), Interactive Quiz.
+Danger Zone Alerts (geofencing), AI Animal Recognition (TensorFlow Lite), Interactive Quiz.

@@ -26,6 +26,7 @@ fun ProfileScreen(
     uiState: AuthUiState,
     onUpdateName: (String) -> Unit,
     onOpenNavigation: () -> Unit,
+    onOpenChildTracking: () -> Unit,
     onLogout: () -> Unit
 ) {
     var editing by remember { mutableStateOf(false) }
@@ -98,6 +99,15 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Open Smart Navigation")
+        }
+
+        Spacer(modifier = Modifier.padding(8.dp))
+
+        Button(
+            onClick = onOpenChildTracking,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Open Child Tracking")
         }
 
         Spacer(modifier = Modifier.padding(8.dp))

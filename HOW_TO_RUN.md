@@ -75,6 +75,11 @@ the Navigation screen.
 - Tap **"Open Smart Navigation"** on the Profile screen — grant location permission when asked, and
   you should see a map with a few sample attraction markers (tap one for details) and your current
   position if the Maps key is set up.
+- Tap **"Open Child Tracking"** on the Profile screen — grant Bluetooth (and notification) permission
+  when asked. You won't have an actual SmartJoy wearable, but any nearby BLE-advertising device
+  (phone, earbuds, fitness band with Bluetooth on) will show up in the scan list — tap "Pair" on one
+  to try the monitoring view, then walk away from it to see the proximity status change and trigger
+  the out-of-range notification.
 
 ## Troubleshooting
 
