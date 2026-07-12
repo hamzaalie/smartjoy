@@ -12,6 +12,3 @@ captures/
 *.apk
 *.ap_
 *.dex
-
-# Firebase config (contains project keys, add your own copy locally)
-app/google-services.json

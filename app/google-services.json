@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "27101318359",
+    "project_id": "smartjoy-ac297",
+    "storage_bucket": "smartjoy-ac297.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:27101318359:android:b7633a7348907d23deb492",
+        "android_client_info": {
+          "package_name": "com.smartjoy.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCFhyKPjBSakqe9DCBUZ_Lynx3t6jB-wfw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
