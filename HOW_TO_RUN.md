@@ -80,6 +80,10 @@ the Navigation screen.
   (phone, earbuds, fitness band with Bluetooth on) will show up in the scan list — tap "Pair" on one
   to try the monitoring view, then walk away from it to see the proximity status change and trigger
   the out-of-range notification.
+- Tap **"Open Danger Zone Alerts"** on the Profile screen — grant location permission when asked. You'll
+  see a map with two red/amber/green circles (sample restricted zones) and a live-updating list showing
+  your distance to each. If you're not physically near either sample zone you'll just see "Safe" for
+  both, which is expected — the zones use placeholder coordinates, not your real location.
 
 ## Troubleshooting
 

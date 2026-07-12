@@ -29,6 +29,7 @@ fun ProfileScreen(
     onUpdateName: (String) -> Unit,
     onOpenNavigation: () -> Unit,
     onOpenChildTracking: () -> Unit,
+    onOpenDangerZone: () -> Unit,
     onLogout: () -> Unit
 ) {
     var editing by remember { mutableStateOf(false) }
@@ -111,6 +112,15 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Open Child Tracking")
+        }
+
+        Spacer(modifier = Modifier.padding(8.dp))
+
+        Button(
+            onClick = onOpenDangerZone,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Open Danger Zone Alerts")
         }
 
         Spacer(modifier = Modifier.padding(8.dp))

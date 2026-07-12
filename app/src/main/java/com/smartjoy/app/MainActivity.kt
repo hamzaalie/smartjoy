@@ -21,6 +21,7 @@ import com.smartjoy.app.auth.LoginScreen
 import com.smartjoy.app.auth.ProfileScreen
 import com.smartjoy.app.auth.RegisterScreen
 import com.smartjoy.app.auth.VerifyEmailScreen
+import com.smartjoy.app.danger.DangerZoneScreen
 import com.smartjoy.app.navigation.NavigationScreen
 import com.smartjoy.app.tracking.ChildTrackingScreen
 import com.smartjoy.app.ui.theme.SmartJoyTheme
@@ -33,8 +34,9 @@ private object Routes {
     const val PROFILE = "profile"
     const val NAVIGATION = "navigation"
     const val CHILD_TRACKING = "child_tracking"
+    const val DANGER_ZONE = "danger_zone"
 
-    val POST_AUTH_ROUTES = setOf(PROFILE, NAVIGATION, CHILD_TRACKING)
+    val POST_AUTH_ROUTES = setOf(PROFILE, NAVIGATION, CHILD_TRACKING, DANGER_ZONE)
 }
 
 class MainActivity : ComponentActivity() {
@@ -119,6 +121,7 @@ private fun SmartJoyNavHost(authViewModel: AuthViewModel) {
                 onUpdateName = { newName -> authViewModel.updateDisplayName(newName) },
                 onOpenNavigation = { navController.navigate(Routes.NAVIGATION) },
                 onOpenChildTracking = { navController.navigate(Routes.CHILD_TRACKING) },
+                onOpenDangerZone = { navController.navigate(Routes.DANGER_ZONE) },
                 onLogout = {
                     authViewModel.logout()
                     navController.navigate(Routes.LOGIN) { popUpTo(0) }
@@ -132,6 +135,11 @@ private fun SmartJoyNavHost(authViewModel: AuthViewModel) {
         }
         composable(Routes.CHILD_TRACKING) {
             ChildTrackingScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+        composable(Routes.DANGER_ZONE) {
+            DangerZoneScreen(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
