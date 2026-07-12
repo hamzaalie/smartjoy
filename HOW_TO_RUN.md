@@ -7,7 +7,6 @@ Follow these steps to get it running on your machine.
 
 - **Android Studio** (latest stable) — [download here](https://developer.android.com/studio)
   - This includes the Android SDK and an emulator. During first install, let it install SDK Platform 35 and an emulator image.
-- A Google account (to create your own free Firebase project)
 
 ## 2. Clone the project
 
@@ -18,28 +17,11 @@ git clone https://github.com/hamzaalie/smartjoy.git
 Open the `smartjoy` folder in Android Studio (File → Open → select the folder, **not** a specific file).
 Let Gradle sync automatically — it may take a few minutes the first time (downloads Gradle 8.7 + dependencies).
 
-## 3. Set up your own Firebase project
+Firebase is already configured — `app/google-services.json` is committed to the repo and points at the
+shared project, with Email/Password auth and Firestore already set up. You don't need to create your own
+Firebase project or download anything from the console.
 
-The app won't build without a `google-services.json` file (it's not included in the repo since it contains
-project-specific keys). You need your own free Firebase project — takes about 5 minutes:
-
-1. Go to [console.firebase.google.com](https://console.firebase.google.com) → **Create a project**.
-   - Name it anything (e.g. "SmartJoy"), accept terms, continue through the wizard (Analytics is optional, can skip).
-2. Once created, click **"+ Add app"** → choose **Android**.
-   - **Android package name**: `com.smartjoy.app` (must match exactly)
-   - App nickname: optional
-   - SHA-1: leave blank for now
-   - Click **Register app**
-3. **Download `google-services.json`** and place it at:
-   `smartjoy/app/google-services.json`
-4. Back in the Firebase console, enable the two services the app uses:
-   - **Build → Authentication → Get started → Sign-in method tab → enable "Email/Password"**
-   - **Build → Firestore Database → Create database → pick a location → start in Test mode**
-5. (Recommended) Replace the default Firestore rules with the locked-down ones in this repo:
-   - Open `firestore.rules` in this project, copy its contents
-   - In the Firebase console: **Firestore Database → Rules tab** → paste → **Publish**
-
-## 4. Add a Google Maps API key (for the Navigation screen)
+## 3. Add a Google Maps API key (for the Navigation screen)
 
 1. Go to [console.cloud.google.com](https://console.cloud.google.com) — you can use the same project
    Firebase just created for you.
@@ -57,7 +39,7 @@ project-specific keys). You need your own free Firebase project — takes about 
 If you skip this step, the app still builds and runs fine — you just won't see the map tiles load on
 the Navigation screen.
 
-## 5. Run the app
+## 4. Run the app
 
 - In Android Studio, create or select a device:
   - **Emulator**: Tools → Device Manager → create a virtual device (e.g. Pixel 6, API 34+)
@@ -65,7 +47,7 @@ the Navigation screen.
 - Click the green **Run ▶** button (or `Shift+F10`).
 - The app should install and launch, showing the SmartJoy login screen.
 
-## 6. Try it out
+## 5. Try it out
 
 - Tap **"Don't have an account? Register"**, sign up with a real email you can check.
 - You'll be asked to verify your email (check your inbox for the Firebase verification link).
@@ -87,7 +69,6 @@ the Navigation screen.
 
 ## Troubleshooting
 
-- **"File google-services.json is missing"** during build → you skipped step 3.3, the file must be at `app/google-services.json`.
 - **Gradle sync fails / can't find SDK** → Android Studio should prompt you to install missing SDK components; accept it. If not, go to File → Settings → Languages & Frameworks → Android SDK and confirm SDK Platform 35 is installed.
-- **Verification/reset emails not arriving** → check spam folder; Firebase sends from `noreply@<your-project>.firebaseapp.com`.
-- **Map screen is blank/grey** → your Maps API key is missing, invalid, or not restricted to the right SHA-1/package — double check step 4.
+- **Verification/reset emails not arriving** → check spam folder; Firebase sends from `noreply@smartjoy-ac297.firebaseapp.com`.
+- **Map screen is blank/grey** → your Maps API key is missing, invalid, or not restricted to the right SHA-1/package — double check step 3.

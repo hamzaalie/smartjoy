@@ -43,16 +43,12 @@ The Gradle project (wrapper, build scripts) was verified to compile and package
 
 ## Required setup before first run
 
-### 1. Create the Firebase project
-1. Go to the [Firebase Console](https://console.firebase.google.com) and create a new project (e.g. `SmartJoy`).
-2. Add an Android app with package name **`com.smartjoy.app`**.
-3. Download the generated **`google-services.json`** and place it at:
-   `app/google-services.json` (this file is gitignored — each dev keeps their own).
-4. In the Firebase Console, enable:
-   - **Authentication → Sign-in method → Email/Password**
-   - **Firestore Database** (create it, then publish the rules in `firestore.rules` from the console's Rules tab)
+`app/google-services.json` is already committed to this repo and points at the shared project
+Firebase project (`smartjoy-ac297`), with Email/Password auth and Firestore already enabled — you
+don't need to create your own Firebase project or download anything from the console. Just clone and
+add a Maps API key (below).
 
-### 2. Add a Google Maps API key
+### 1. Add a Google Maps API key
 1. Go to [Google Cloud Console](https://console.cloud.google.com), use the same project Firebase created
    (or any project), and enable the **Maps SDK for Android** API.
 2. Create an API key under **APIs & Services → Credentials**. Restrict it to Android apps with
@@ -63,7 +59,7 @@ The Gradle project (wrapper, build scripts) was verified to compile and package
    ```
    The build reads this and injects it into the manifest automatically — no code changes needed.
 
-### 3. Open in Android Studio
+### 2. Open in Android Studio
 - Open the `SmartJoy` folder as a project (not the `app` subfolder).
 - Let Gradle sync (it will use the wrapper already configured, Gradle 8.7 / AGP 8.5.2).
 - Run on an emulator or device (minSdk 26 / Android 8.0+). Grant location permission when prompted
